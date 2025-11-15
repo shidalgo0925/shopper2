@@ -1,0 +1,150 @@
+/* ============================================
+   Shopper App - Settings Page Styles
+   ============================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #FFCE32 0%, #FFD700 100%);
+    min-height: 100vh;
+    color: #333;
+    padding: 20px;
+}
+
+.container {
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+.card {
+    background: #fff;
+    width: 100%;
+    border-radius: 16px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.08);
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.header {
+    background: linear-gradient(135deg, #1D63FF 0%, #0B4FCC 100%);
+    color: white;
+    padding: 30px 20px;
+    border-radius: 16px 16px 0 0;
+    margin: -24px -24px 24px -24px;
+    text-align: center;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.field {
+    margin-bottom: 16px;
+}
+
+.label {
+    display: block;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.row {
+    display: flex;
+    gap: 10px;
+}
+
+.input {
+    width: 100%;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+.input:focus {
+    outline: none;
+    border-color: #1D63FF;
+}
+
+.hint {
+    font-size: 12px;
+    color: #888;
+    margin-top: 6px;
+}
+
+.btn {
+    width: 100%;
+    background: linear-gradient(135deg, #1D63FF 0%, #0B4FCC 100%);
+    color: #fff;
+    border: 0;
+    border-radius: 14px;
+    padding: 16px;
+    font-weight: 800;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-secondary {
+    background: #e9ecef;
+    color: #333;
+    margin-top: 10px;
+}
+
+.alert {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.alert-success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.section-divider {
+    height: 1px;
+    background: #e9ecef;
+    margin: 24px 0;
+}
+
+.info-text {
+    font-size: 12px;
+    color: #666;
+    margin-top: 8px;
+    font-style: italic;
+}
+

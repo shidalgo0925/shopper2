@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>💼 Shopper App - Demo</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="App móvil para shoppers - Calculadora de precios con cámara integrada">
+    <meta name="theme-color" content="#1D63FF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Shopper App">
+    <meta name="msapplication-TileColor" content="#1D63FF">
+    <meta name="msapplication-tap-highlight" content="no">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzFENjNGRiIvPgo8cGF0aCBkPSJNOCAxMEM4IDguODk1NDMgOC44OTU0MyA4IDEwIDhIMjJDMjMuMTA0NiA4IDI0IDguODk1NDMgMjQgMTBWMjJDMjQgMjMuMTA0NiAyMy4xMDQ2IDI0IDIyIDI0SDEwQzguODk1NDMgMjQgOCAyMy4xMDQ2IDggMjJWMTBaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTAgMTJIMjJWMTRIMTBWMTJaIiBmaWxsPSIjMUQ2M0ZGIi8+CjxwYXRoIGQ9Ik0xMCAxNkgxOFYxOEgxMFYxNloiIGZpbGw9IiMxRDYzRkYiLz4KPC9zdmc+">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImdyYWQxOTIiIHgxPSIwIiB5MT0iMCIgeDI9IjE5MiIgeTI9IjE5MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRkZDRTMyIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGRDcwMCIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9InVybCgjZ3JhZDE5MikiLz4KPHBhdGggZD0iTTQ4IDYwQzQ4IDUyLjI2OCA1NC4yNjggNDYgNjIgNDZIMTMwQzEzNy43MzIgNDYgMTQ0IDUyLjI2OCAxNDQgNjBWMTMyQzE0NCAxMzkuNzMyIDEzNy43MzIgMTQ2IDEzMCAxNDZINjJDNTQuMjY4IDE0NiA0OCAxMzkuNzMyIDQ4IDEzMlY2MFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik02MiA3MkgxMzBWODRINjJWNzJaIiBmaWxsPSIjMUQ2M0ZGIi8+CjxwYXRoIGQ9Ik02MiA5NkgxMTBWMTA4SDYyVjk2WiIgZmlsbD0iIzFENjNGRiIvPgo8cGF0aCBkPSJNNjIgMTIwSDExMFYxMzJINjJWMTIwWiIgZmlsbD0iIzFENjNGRiIvPgo8L3N2Zz4=">
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="/static/css/web_demo.css">
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <!-- Header -->
+        <div class="header">
+            <h1>💼 Shopper App</h1>
+            <p id="headerSubtitle">Calculadora de Precios</p>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('home')">Inicio</div>
+            <div class="tab" onclick="showTab('camera')">Cámara</div>
+            <div class="tab" onclick="showTab('gallery')">Galería</div>
+            <div class="tab" onclick="showTab('settings')">Configuración</div>
+        </div>
+        
+        <!-- Home Tab -->
+        <div id="home" class="tab-content active">
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-icon">📷</div>
+                    <div class="stat-number" id="totalProducts">0</div>
+                    <div class="stat-label">Productos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-number" id="totalValue">$0.00</div>
+                    <div class="stat-label">Valor Total</div>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="actions">
+                <button class="primary-btn" onclick="showTab('camera')">
+                    📷 Tomar Foto
+                </button>
+                <div class="secondary-buttons">
+                    <button class="secondary-btn" onclick="showTab('gallery')">
+                        📸 Galería
+                    </button>
+                    <button class="secondary-btn" onclick="clearData()">
+                        🗑️ Limpiar
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Camera Tab -->
+        <div id="camera" class="tab-content">
+            <div id="cameraPlaceholder" style="padding: 40px 20px; text-align: center;">
+                <div style="font-size: 60px; margin-bottom: 20px;">📷</div>
+                <h3>Activar Cámara</h3>
+                <p style="opacity: 0.8; margin-top: 10px; margin-bottom: 20px;">Presiona el botón para activar la cámara</p>
+                <button id="startCameraBtn" class="primary-btn" onclick="startCamera()" style="padding: 15px 30px; font-size: 16px;">
+                    📷 Activar Cámara
+                </button>
+            </div>
+            
+            <video id="video" playsinline style="display: none; width: 100%; border-radius: 15px;"></video>
+            <canvas id="canvas" style="display: none;"></canvas>
+            
+            <div id="cameraControls" style="display: none; padding: 20px;">
+                <button class="primary-btn" onclick="capturePhoto()" style="width: 100%; margin-bottom: 10px;">
+                    📸 Capturar Foto
+                </button>
+                <button class="secondary-btn" onclick="stopCamera()" style="width: 100%;">
+                    ⏹️ Detener Cámara
+                </button>
+            </div>
+        </div>
+        
+        <!-- Gallery Tab -->
+        <div id="gallery" class="tab-content">
+            <div class="products-list">
+                <div style="margin-bottom: 15px;">
+                    <select id="categoryFilter" class="form-input" onchange="filterByCategory()" style="width: 100%; padding: 10px;">
+                        <option value="">Todas las categorías</option>
+                    </select>
+                </div>
+                
+                <div id="selectionInfo" style="display: none; padding: 15px; background: #f0f4ff; border-radius: 10px; margin-bottom: 15px;">
+                    <p style="margin: 0; font-weight: bold;">
+                        <span id="selectedCount">0</span> producto(s) seleccionado(s)
+                    </p>
+                </div>
+                
+                <button id="shareBtn" class="primary-btn" onclick="shareProducts()" style="display: none; margin-bottom: 15px;">
+                    🔗 Compartir Productos Seleccionados
+                </button>
+                
+                <div id="productsList"></div>
+            </div>
+        </div>
+        
+        <!-- Settings Tab -->
+        <div id="settings" class="tab-content">
+            <div style="padding: 20px;">
+                <h2 style="margin-bottom: 20px;">⚙️ Configuración de Precios</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">📱 Número de Teléfono del Vendedor</label>
+                    <input type="tel" id="vendorPhoneInput" class="form-input" placeholder="50712345678" pattern="[0-9]+">
+                    <p style="margin-top: 5px; font-size: 12px; color: #666;">
+                        Este número recibirá los pedidos de los clientes.<br>
+                        <strong>Formato:</strong> Solo dígitos, sin el signo +, sin espacios ni guiones.<br>
+                        <strong>Ejemplo:</strong> 50712345678 (no usar +50712345678)
+                    </p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Tasa de Impuesto (%)</label>
+                    <input type="number" id="taxRateInput" class="form-input" value="7" min="0" max="100" step="0.1">
+                    <p id="taxRateDisplay" style="text-align: center; margin-top: 10px; color: #666;"></p>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Tabla de Comisiones</label>
+                    <div id="commissionTableRows"></div>
+                    <div id="commissionSummary" style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 10px;"></div>
+                </div>
+                
+                <button class="primary-btn" onclick="saveCommissionSettings()" style="margin-top: 20px;">
+                    💾 Guardar Configuración
+                </button>
+                
+                <button class="secondary-btn" onclick="resetToDefaults()" style="margin-top: 10px;">
+                    🔄 Restaurar Valores por Defecto
+                </button>
+                
+                <div id="installButtonContainer" style="margin-top: 30px;"></div>
+                
+                <!-- Gestión de Categorías -->
+                <div style="margin-top: 40px; padding-top: 30px; border-top: 2px solid #e9ecef;">
+                    <h2 style="margin-bottom: 20px;">📂 Gestión de Categorías</h2>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Agregar Nueva Categoría</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="newCategoryInput" class="form-input" placeholder="Nombre de la categoría" style="flex: 1;" onkeypress="if(event.key === 'Enter') addNewCategory();">
+                            <button class="primary-btn" onclick="addNewCategory()" style="white-space: nowrap;">
+                                ➕ Agregar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 20px;">
+                        <label class="form-label">Categorías Existentes</label>
+                        <div id="categoriesList" style="background: #f8f9fa; border-radius: 10px; padding: 15px; max-height: 300px; overflow-y: auto;">
+                            <!-- Las categorías se cargarán aquí dinámicamente -->
+                        </div>
+                    </div>
+                    
+                    <button class="secondary-btn" onclick="resetCategories()" style="margin-top: 15px; width: 100%;">
+                        🔄 Restaurar Categorías por Defecto
+                    </button>
+                </div>
+                
+                <!-- Sección Acerca de -->
+                <div style="margin-top: 40px; padding-top: 30px; border-top: 2px solid #e9ecef;">
+                    <button id="aboutToggleBtn" onclick="toggleAbout()" style="width: 100%; padding: 15px; background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.3s ease;">
+                        <h2 style="margin: 0; font-size: 18px; color: #1D63FF;">ℹ️ Acerca de</h2>
+                        <span id="aboutToggleIcon" style="font-size: 20px; transition: transform 0.3s ease;">▼</span>
+                    </button>
+                    
+                    <div id="aboutInfo" style="display: none; background: #f8f9fa; border-radius: 12px; padding: 20px; text-align: center; margin-top: 10px; border: 2px solid #e9ecef;">
+                        <div style="font-size: 48px; margin-bottom: 15px;">💼</div>
+                        <h3 style="color: #1D63FF; margin-bottom: 10px;">Shopper App</h3>
+                        <p style="color: #666; margin-bottom: 20px;">Calculadora de precios con cámara integrada</p>
+                        
+                        <div style="text-align: left; background: white; border-radius: 8px; padding: 15px; margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <strong>Versión:</strong>
+                                <span id="appVersion">1.0.12</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <strong>Build:</strong>
+                                <span id="appBuild">2025-11-07</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <strong>Service Worker:</strong>
+                                <span id="swVersion">v1.0.13</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <strong>Productos guardados:</strong>
+                                <span id="productsCount">0</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <strong>Última actualización:</strong>
+                                <span id="lastUpdate">-</span>
+                            </div>
+                        </div>
+                        
+                        <div style="font-size: 12px; color: #999; margin-top: 15px;">
+                            <p>Desarrollado por easytech.services</p>
+                            <p style="margin-top: 5px; font-size: 11px; color: #bbb;">by SNH & CG</p>
+                            <p id="userAgent" style="margin-top: 10px; word-break: break-all; font-size: 10px;"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for Price Input -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-title">Ingresar Precio</div>
+            <div id="imagePreview" style="text-align: center; margin-bottom: 20px;">
+                <img id="previewImage" src="" alt="Preview" style="max-width: 100%; border-radius: 10px; display: none;">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Precio Base ($)</label>
+                <input type="number" id="basePrice" class="form-input" placeholder="0.00" step="0.01" min="0" oninput="updatePriceBreakdown()">
+            </div>
+            <div id="priceBreakdown" style="display: none; background: #f8f9fa; border-radius: 10px; padding: 15px; margin-bottom: 20px; border: 2px solid #e9ecef;">
+                <h4 style="margin: 0 0 10px 0; color: #1D63FF;">💰 Desglose de Precio</h4>
+                <div id="breakdownContent" style="font-size: 14px; line-height: 1.8;">
+                    <!-- El desglose se mostrará aquí automáticamente -->
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Categoría</label>
+                <div class="category-buttons">
+                    <button class="category-btn selected" onclick="selectCategory('General')">General</button>
+                    <button class="category-btn" onclick="selectCategory('Electrónica')">Electrónica</button>
+                    <button class="category-btn" onclick="selectCategory('Ropa')">Ropa</button>
+                    <button class="category-btn" onclick="selectCategory('Hogar')">Hogar</button>
+                    <button class="category-btn" onclick="selectCategory('Deportes')">Deportes</button>
+                    <button class="category-btn" onclick="selectCategory('Otros')">Otros</button>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="cancel-btn" onclick="closeModal()">Cancelar</button>
+                <button class="save-btn" onclick="saveProduct()">Guardar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- External JavaScript -->
+    <script src="/static/js/web_demo.js?v=1762474799"></script>
+</body>
+</html>

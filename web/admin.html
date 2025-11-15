@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Panamá Trend Shopper</title>
+    <meta name="theme-color" content="#1D63FF">
+    
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/components.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+    
+</head>
+<body>
+    <!-- JavaScript Files (cargar antes del dashboard para disponibilidad global) -->
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/api.js"></script>
+    
+    <!-- Auth Guard Script -->
+    <script>
+        // Check authentication before loading dashboard
+        (function() {
+            const AUTH_TOKEN_KEY = 'auth_token';
+            
+            // Check if token exists
+            function getAuthToken() {
+                let token = localStorage.getItem(AUTH_TOKEN_KEY);
+                if (!token) {
+                    const cookies = document.cookie.split(';');
+                    for (let cookie of cookies) {
+                        const [name, value] = cookie.trim().split('=');
+                        if (name === 'auth_token') {
+                            token = value;
+                            break;
+                        }
+                    }
+                }
+                return token;
+            }
+            
+            const token = getAuthToken();
+            
+            if (!token) {
+                // No token, redirect to login
+                window.location.href = '/login.html';
+            } else {
+                // Token exists, verify it's still valid
+                fetch('/api/auth/refresh', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                }).then(res => {
+                    if (!res.ok) {
+                        // Token invalid - try to get error details
+                        res.json().then(data => {
+                            console.log('Token error:', data);
+                            // Si es token inválido o expirado, limpiar y redirigir
+                            if (data.code === 'INVALID_TOKEN' || data.code === 'SESSION_EXPIRED' || data.code === 'NO_TOKEN') {
+                                localStorage.removeItem(AUTH_TOKEN_KEY);
+                                localStorage.removeItem('user_data');
+                                document.cookie = 'auth_token=; path=/; max-age=0';
+                                window.location.href = '/login.html';
+                            } else {
+                                // Otro error - intentar mostrar dashboard de todos modos
+                                document.getElementById('dashboardContent').style.display = 'block';
+                            }
+                        }).catch(() => {
+                            // Error parseando JSON - redirigir a login
+                            localStorage.removeItem(AUTH_TOKEN_KEY);
+                            localStorage.removeItem('user_data');
+                            document.cookie = 'auth_token=; path=/; max-age=0';
+                            window.location.href = '/login.html';
+                        });
+                    } else {
+                        // Token valid, show dashboard
+                        document.getElementById('dashboardContent').style.display = 'block';
+                    }
+                }).catch((error) => {
+                    // Network error - mostrar dashboard de todas formas (podría estar offline)
+                    console.log('Network error, showing dashboard anyway:', error);
+                    document.getElementById('dashboardContent').style.display = 'block';
+                });
+            }
+        })();
+    </script>
+    
+    <script src="/static/js/admin.js"></script>
+    
+    <!-- Dashboard Content (oculto hasta autenticación) -->
+    <div id="dashboardContent" style="display: none;">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleMobileMenu()"></div>
+    
+    <div class="layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo-container">
+                <div class="logo" id="companyLogo">
+                    <!-- Logo será cargado dinámicamente -->
+                    <div id="logoPlaceholder" style="width: 100%; height: 100%; background: linear-gradient(135deg, #FFCE32 0%, #FFD700 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px;">
+                        🛍️
+                    </div>
+                </div>
+                <div class="logo-text" id="companyName">Panamá Trend<br>Shopper</div>
+            </div>
+            
+            <div class="sidebar-menu">
+                <div class="menu-item" onclick="window.location.href='/web_demo.html'" style="background: rgba(255,255,255,0.1); margin-bottom: 10px;">
+                    <span class="icon">💼</span>
+                    <span>App Principal</span>
+                    <span style="margin-left: auto; font-size: 11px; opacity: 0.6;">›</span>
+                </div>
+                <div class="menu-item active" onclick="showSection('dashboard')">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </div>
+                
+                <div class="menu-section">Ventas</div>
+                <div class="menu-item" onclick="showSection('products')">
+                    <span class="icon">📷</span>
+                    <span>Productos Enviados</span>
+                    <span style="margin-left: auto; font-size: 11px; opacity: 0.6;">›</span>
+                </div>
+                <div class="menu-item" onclick="showSection('all-products')">
+                    <span class="icon">📦</span>
+                    <span>Todos los Productos</span>
+                    <span style="margin-left: auto; font-size: 11px; opacity: 0.6;">›</span>
+                </div>
+                <div class="menu-item" onclick="showSection('shares')">
+                    <span class="icon">🔗</span>
+                    <span>Galerías</span>
+                    <span style="margin-left: auto; font-size: 11px; opacity: 0.6;">›</span>
+                </div>
+                <div class="menu-item" onclick="showSection('orders')">
+                    <span class="icon">🛒</span>
+                    <span>Pedidos</span>
+                    <span style="margin-left: auto; font-size: 11px; opacity: 0.6;">›</span>
+                </div>
+                
+                <div class="menu-section">Usuarios</div>
+                <div class="menu-item" onclick="showSection('customers')">
+                    <span class="icon">👥</span>
+                    <span>Clientes</span>
+                    <span style="margin-left: auto; font-size: 11px; opacity: 0.6;">›</span>
+                </div>
+                <div class="menu-item" onclick="showSection('admins')">
+                    <span class="icon">👤</span>
+                    <span>Administradores</span>
+                    <span style="margin-left: auto; font-size: 11px; opacity: 0.6;">›</span>
+                </div>
+                
+                <div class="menu-section">Configuración</div>
+                <div class="menu-item" onclick="showSection('company')">
+                    <span class="icon">🏢</span>
+                    <span>Empresa</span>
+                    <span style="margin-left: auto; font-size: 11px; opacity: 0.6;">›</span>
+                </div>
+                
+                <div class="menu-section" style="margin-top: auto; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; margin-top: 20px;"></div>
+                <div class="menu-item" onclick="handleLogout()" style="color: #ff6b6b;">
+                    <span class="icon">🚪</span>
+                    <span>Cerrar Sesión</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button id="mobileMenuToggle" class="mobile-menu-toggle" onclick="toggleMobileMenu()" style="display: none;">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="color: #666; font-size: 14px;" id="lastUpdate">Actualizando...</span>
+                </div>
+            </div>
+            
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="tab-content active">
+                    <div class="stats-grid">
+                        <div class="stat-card stat-card-blue" onclick="showSection('admins')">
+                            <div class="stat-card-header">
+                                <div>
+                                    <div class="value" id="statUsers" style="color: white;">-</div>
+                                    <div class="label" style="color: rgba(255,255,255,0.9);">Vendedores</div>
+                                </div>
+                                <span class="stat-card-settings" style="color: white;">⚙</span>
+                            </div>
+                            <div class="stat-card-content">
+                                <div class="stat-card-chart" id="chartUsers"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card stat-card-green" onclick="showSection('all-products')">
+                            <div class="stat-card-header">
+                                <div>
+                                    <div class="value" id="statProducts" style="color: white;">-</div>
+                                    <div class="label" style="color: rgba(255,255,255,0.9);">Productos</div>
+                                </div>
+                                <span class="stat-card-settings" style="color: white;">⚙</span>
+                            </div>
+                            <div class="stat-card-content">
+                                <div class="stat-card-chart" id="chartProducts"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card stat-card-yellow" onclick="showSection('shares')">
+                            <div class="stat-card-header">
+                                <div>
+                                    <div class="value" id="statShares" style="color: white;">-</div>
+                                    <div class="label" style="color: rgba(255,255,255,0.9);">Galerías</div>
+                                </div>
+                                <span class="stat-card-settings" style="color: white;">⚙</span>
+                            </div>
+                            <div class="stat-card-content">
+                                <div class="stat-card-chart" id="chartShares"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card stat-card-purple" onclick="showSection('orders')">
+                            <div class="stat-card-header">
+                                <div>
+                                    <div class="value" id="statOrders" style="color: white;">-</div>
+                                    <div class="label" style="color: rgba(255,255,255,0.9);">Pedidos</div>
+                                </div>
+                                <span class="stat-card-settings" style="color: white;">⚙</span>
+                            </div>
+                            <div class="stat-card-content">
+                                <div class="stat-card-chart" id="chartOrders"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card stat-card-orange" onclick="showSection('orders'); document.getElementById('orderStatusFilter').value='pending'; loadOrders();">
+                            <div class="stat-card-header">
+                                <div>
+                                    <div class="value" id="statPending" style="color: white;">-</div>
+                                    <div class="label" style="color: rgba(255,255,255,0.9);">Pendientes</div>
+                                </div>
+                                <span class="stat-card-settings" style="color: white;">⚙</span>
+                            </div>
+                            <div class="stat-card-content">
+                                <div class="stat-card-chart" id="chartPending"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card stat-card-pink" onclick="showSection('orders')">
+                            <div class="stat-card-header">
+                                <div>
+                                    <div class="value" id="statAmount" style="color: white;">$0.00</div>
+                                    <div class="label" style="color: rgba(255,255,255,0.9);">Valor Pendiente</div>
+                                </div>
+                                <span class="stat-card-settings" style="color: white;">⚙</span>
+                            </div>
+                            <div class="stat-card-content">
+                                <div class="stat-card-chart" id="chartAmount"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>🏆 Top Vendedores</h2>
+                        </div>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Teléfono</th>
+                                        <th>Pedidos</th>
+                                        <th>Total Ventas</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="topSellersBody">
+                                    <tr><td colspan="3" class="loading">Cargando...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Products Sent Section -->
+                <div id="products" class="tab-content">
+                    <div class="stats-grid" style="margin-bottom: 20px;">
+                        <div class="stat-card">
+                            <div class="icon">📤</div>
+                            <div class="value" id="sentProductsCount">0</div>
+                            <div class="label">Productos Enviados</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="icon">🔗</div>
+                            <div class="value" id="sentLinksCount">0</div>
+                            <div class="label">Links Únicos</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="icon">👁️</div>
+                            <div class="value" id="sentViewsCount">0</div>
+                            <div class="label">Total Vistas</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>📤 Productos Enviados a Clientes</h2>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="text" class="search-box" id="sentSearch" placeholder="Buscar por vendedor, link o categoría..." onkeyup="filterSentProducts()">
+                                <button class="btn btn-primary btn-sm" onclick="exportSentLinks()" title="Exportar links">📥 Exportar Links</button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Imagen</th>
+                                        <th>Categoría</th>
+                                        <th>Precio Final</th>
+                                        <th>Vendedor</th>
+                                        <th style="min-width: 350px;">🔗 Link de Galería</th>
+                                        <th>Vistas</th>
+                                        <th>Fecha</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sentProductsBody">
+                                    <tr><td colspan="8" class="loading">Cargando productos enviados...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- All Products Section -->
+                <div id="all-products" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>📷 Todos los Productos</h2>
+                            <input type="text" class="search-box" id="productSearch" placeholder="Buscar..." onkeyup="filterProducts()">
+                        </div>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Imagen</th>
+                                        <th>Categoría</th>
+                                        <th>Precio Base</th>
+                                        <th>Precio Final</th>
+                                        <th>Vendedor</th>
+                                        <th>Fecha</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsBody">
+                                    <tr><td colspan="6" class="loading">Cargando productos...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Shares Section -->
+                <div id="shares" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>🔗 Galerías Compartidas</h2>
+                            <input type="text" class="search-box" id="shareSearch" placeholder="Buscar..." onkeyup="filterShares()">
+                        </div>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Vendedor</th>
+                                        <th>Productos</th>
+                                        <th>Vistas</th>
+                                        <th>Fecha Creación</th>
+                                        <th>Expira</th>
+                                        <th>Link</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sharesBody">
+                                    <tr><td colspan="7" class="loading">Cargando galerías...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Orders Section -->
+                <div id="orders" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>🛒 Pedidos de Clientes</h2>
+                            <div style="display: flex; gap: 10px;">
+                                <select id="orderStatusFilter" class="search-box" style="width: 150px;" onchange="loadOrders()">
+                                    <option value="all">Todos</option>
+                                    <option value="pending">Pendientes</option>
+                                    <option value="confirmed">Confirmados</option>
+                                    <option value="paid">Pagados</option>
+                                </select>
+                                <input type="text" class="search-box" id="orderSearch" placeholder="Buscar..." onkeyup="filterOrders()">
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Cliente</th>
+                                        <th>Vendedor</th>
+                                        <th>Productos</th>
+                                        <th>Total</th>
+                                        <th>Estado</th>
+                                        <th>Fecha</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersBody">
+                                    <tr><td colspan="8" class="loading">Cargando pedidos...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Customers Section -->
+                <div id="customers" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>👥 Clientes/Usuarios</h2>
+                            <input type="text" class="search-box" id="customerSearch" placeholder="Buscar por nombre, teléfono o email..." onkeyup="filterCustomers()">
+                        </div>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Teléfono</th>
+                                        <th>Email</th>
+                                        <th>Primera Vista</th>
+                                        <th>Última Vista</th>
+                                        <th>Pedidos</th>
+                                        <th>Total Gastado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customersBody">
+                                    <tr><td colspan="7" class="loading">Cargando clientes...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Admins Section -->
+                <div id="admins" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>👤 Administradores</h2>
+                            <button class="btn btn-primary btn-sm" onclick="openAddAdminModal()">➕ Agregar Admin</button>
+                        </div>
+                        <div class="table-container">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Teléfono</th>
+                                        <th>Email</th>
+                                        <th>Estado</th>
+                                        <th>Fecha Registro</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminsBody">
+                                    <tr><td colspan="6" class="loading">Cargando administradores...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Company Section -->
+                <div id="company" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>🏢 Configuración de Empresa</h2>
+                        </div>
+                        <div style="padding: 30px;">
+                            <div class="field" style="margin-bottom: 25px;">
+                                <label class="label" style="margin-bottom: 10px;">Logo de la Empresa</label>
+                                <div style="display: flex; gap: 20px; align-items: flex-end;">
+                                    <div id="companyLogoPreview" style="width: 150px; height: 150px; border: 2px dashed #e9ecef; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #f8f9fa; overflow: hidden;">
+                                        <span style="font-size: 48px; opacity: 0.3;">🏢</span>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <input type="file" id="logoFile" accept="image/*" style="display: none;" onchange="handleLogoUpload(event)">
+                                        <button class="btn btn-primary" onclick="document.getElementById('logoFile').click()">📷 Subir Logo</button>
+                                        <p style="font-size: 12px; color: #666; margin-top: 8px;">Formatos: PNG, JPG, SVG. Tamaño recomendado: 300x300px</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="field">
+                                <label class="label" for="companyNameInput">Nombre de la Empresa *</label>
+                                <input type="text" id="companyNameInput" class="input" placeholder="Ej: Panamá Trend Shopper" style="max-width: 500px;">
+                            </div>
+                            
+                            <div style="margin-top: 30px;">
+                                <button class="btn btn-primary" id="saveCompanyBtn" onclick="handleSaveCompany()">💾 Guardar Configuración</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para confirmar pedido -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 20px;" id="confirmModalTitle">✅ Confirmar Pedido</h3>
+            <div id="confirmModalContent"></div>
+            <div style="margin-top: 20px;">
+                <label style="display: block; margin-bottom: 8px; font-weight: 600;">Notas (opcional):</label>
+                <textarea id="confirmNotes" style="width: 100%; padding: 12px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 14px; min-height: 80px;"></textarea>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                <button class="btn" onclick="closeConfirmModal()" style="background: #6c757d; color: white;">Cancelar</button>
+                <button class="btn btn-success" onclick="confirmOrder()">Confirmar Pedido</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para ver imagen -->
+    <div id="imageModal" class="modal" onclick="closeImageModal()">
+        <div class="modal-content" style="max-width: 90%; background: transparent;" onclick="event.stopPropagation()">
+            <img id="modalImage" src="" style="width: 100%; max-height: 80vh; object-fit: contain; border-radius: 10px;">
+        </div>
+    </div>
+    </div>
+    <!-- End Dashboard Content -->
+    
+    <script>
+        // Verificar autenticación al cargar
+        (function() {
+            async function sha256(str) {
+                const enc = new TextEncoder().encode(str);
+                const buf = await crypto.subtle.digest('SHA-256', enc);
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            
+            function checkAuth() {
+                try {
+                    const auth = JSON.parse(localStorage.getItem('shopper_auth') || 'null');
+                    const config = JSON.parse(localStorage.getItem('shopper_config') || 'null');
+                    
+                    // Si no tiene auth config, redirigir a registro
+                    if (!auth || !auth.hash || !config) {
+                        window.location.replace('/register.html');
+                        return false;
+                    }
+                    
+                    return { auth, config };
+                } catch (e) {
+                    window.location.replace('/register.html');
+                    return false;
+                }
+            }
+            
+            async function verifyAdminPin() {
+                const pinInput = document.getElementById('adminPin');
+                const errorEl = document.getElementById('loginError');
+                const pin = pinInput.value.trim();
+                
+                if (!pin) {
+                    errorEl.textContent = 'Por favor ingresa tu PIN';
+                    errorEl.style.display = 'block';
+                    return;
+                }
+                
+                const authData = checkAuth();
+                if (!authData) return;
+                
+                const pinHash = await sha256(pin);
+                
+                if (pinHash === authData.auth.hash) {
+                    // PIN correcto - mostrar dashboard
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('dashboardContent').style.display = 'block';
+                    // Guardar sesión admin (30 minutos)
+                    sessionStorage.setItem('admin_authenticated', 'true');
+                    sessionStorage.setItem('admin_auth_time', Date.now().toString());
+                } else {
+                    errorEl.textContent = 'PIN incorrecto. Intenta de nuevo.';
+                    errorEl.style.display = 'block';
+                    pinInput.value = '';
+                    pinInput.focus();
+                }
+            }
+            
+            // Verificar si ya está autenticado en esta sesión
+            const isAuthenticated = sessionStorage.getItem('admin_authenticated') === 'true';
+            const authTime = parseInt(sessionStorage.getItem('admin_auth_time') || '0');
+            const sessionTimeout = 30 * 60 * 1000; // 30 minutos
+            
+            if (isAuthenticated && (Date.now() - authTime) < sessionTimeout) {
+                // Ya autenticado, mostrar dashboard
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboardContent').style.display = 'block';
+            } else {
+                // No autenticado, mostrar login
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('dashboardContent').style.display = 'none';
+                
+                // Verificar que tenga config
+                const authData = checkAuth();
+                if (!authData) return;
+                
+                // Permitir Enter para enviar
+                document.getElementById('adminPin').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        verifyAdminPin();
+                    }
+                });
+                
+                // Exponer función globalmente
+                window.verifyAdminPin = verifyAdminPin;
+            }
+            
+                   function showPinRecovery() {
+                       document.getElementById('loginScreen').style.display = 'none';
+                       document.getElementById('pinRecoveryScreen').style.display = 'flex';
+                   }
+                   
+                   function hidePinRecovery() {
+                       document.getElementById('pinRecoveryScreen').style.display = 'none';
+                       document.getElementById('loginScreen').style.display = 'flex';
+                   }
+                   
+                   async function requestPinRecovery() {
+                       const email = document.getElementById('recoveryEmail').value.trim();
+                       const phone = document.getElementById('recoveryPhone').value.trim();
+                       const errorEl = document.getElementById('recoveryError');
+                       const successEl = document.getElementById('recoverySuccess');
+                       
+                       errorEl.style.display = 'none';
+                       successEl.style.display = 'none';
+                       
+                       if (!email || !phone) {
+                           errorEl.textContent = 'Por favor completa ambos campos';
+                           errorEl.style.display = 'block';
+                           return;
+                       }
+                       
+                       try {
+                           const response = await fetch('/api/pin/recovery/request', {
+                               method: 'POST',
+                               headers: { 'Content-Type': 'application/json' },
+                               body: JSON.stringify({ email, phone })
+                           });
+                           
+                           const data = await response.json();
+                           
+                           if (response.ok && data.success) {
+                               successEl.textContent = `✅ ${data.message || 'Link de recuperación enviado. Revisa tu correo.'}`;
+                               successEl.style.display = 'block';
+                               
+                               if (data.recovery_link) {
+                                   // Si devuelve el link directamente (para testing), mostrarlo
+                                   setTimeout(() => {
+                                       alert(`Link de recuperación generado:\n\n${data.recovery_link}\n\nEste link expira en 1 hora.`);
+                                   }, 1000);
+                               }
+                           } else {
+                               errorEl.textContent = data.error || 'Error al solicitar recuperación';
+                               errorEl.style.display = 'block';
+                           }
+                       } catch (e) {
+                           errorEl.textContent = 'Error de conexión. Intenta de nuevo.';
+                           errorEl.style.display = 'block';
+                       }
+                   }
+                   
+                   // Exponer funciones globalmente
+                   window.showPinRecovery = showPinRecovery;
+                   window.hidePinRecovery = hidePinRecovery;
+                   window.requestPinRecovery = requestPinRecovery;
+        })();
+        
+        // Función wrapper para guardar empresa (asegura disponibilidad)
+        function handleSaveCompany() {
+            if (typeof window.saveCompanyConfig === 'function') {
+                window.saveCompanyConfig();
+            } else {
+                console.error('saveCompanyConfig no está disponible');
+                alert('Error: La función de guardar no está disponible. Por favor recarga la página (F5).');
+            }
+        }
+        
+        // Asegurar que las funciones estén disponibles globalmente
+        window.addEventListener('load', function() {
+            console.log('Página cargada. Verificando funciones disponibles...');
+            console.log('saveCompanyConfig:', typeof window.saveCompanyConfig);
+            console.log('getCompanyId:', typeof getCompanyId);
+            console.log('showNotification:', typeof showNotification);
+        });
+    </script>
+</body>
+</html>

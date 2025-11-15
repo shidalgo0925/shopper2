@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Registro - Shopper App</title>
+    <meta name="theme-color" content="#1D63FF">
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="/static/css/onboarding.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="title">🚀 Configurar dispositivo</div>
+            <div class="subtitle">Completa estos datos para personalizar tu experiencia</div>
+
+            <div class="field">
+                <label class="label" for="name">Nombre</label>
+                <input id="name" class="input" type="text" placeholder="Tu nombre" autocomplete="name">
+            </div>
+
+            <div class="field">
+                <label class="label">Celular (WhatsApp)</label>
+                <div class="row">
+                    <input id="country" class="input" style="max-width: 120px;" type="text" placeholder="507" value="507" autocomplete="tel-country-code">
+                    <input id="phone" class="input" type="tel" placeholder="61234567" autocomplete="tel">
+                </div>
+                <div class="hint">Formato: código país + número, sin símbolos ni espacios</div>
+            </div>
+
+            <div class="field">
+                <label class="label" for="pin">Contraseña (PIN)</label>
+                <div class="row">
+                    <input id="pin" class="input" type="password" placeholder="Mín. 4 caracteres" autocomplete="new-password">
+                    <input id="pin2" class="input" type="password" placeholder="Confirmar" autocomplete="new-password">
+                </div>
+                <div class="hint">Se usará para desbloquear la app en este dispositivo</div>
+            </div>
+
+            <div class="field">
+                <label class="label">Teléfono del administrador</label>
+                <div class="row">
+                    <input id="adminCountry" class="input" style="max-width: 120px;" type="text" placeholder="507" value="507" autocomplete="tel-country-code">
+                    <input id="adminPhone" class="input" type="tel" placeholder="60000000" autocomplete="tel">
+                </div>
+                <div class="hint">Número a donde llegarán los pedidos por WhatsApp</div>
+            </div>
+
+            <div class="field" style="margin-top: 8px;">
+                <button id="saveBtn" class="btn" onclick="saveAndContinue()">Guardar y continuar</button>
+            </div>
+            <div class="foot">Tus datos se guardan solo en este dispositivo.</div>
+        </div>
+    </div>
+
+    <!-- External JavaScript -->
+    <script src="/static/js/onboarding.js"></script>
+</body>
+</html>
+
+

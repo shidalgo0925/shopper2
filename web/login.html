@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Shopper App</title>
+    <meta name="theme-color" content="#1D63FF">
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="/static/css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">🛍️</div>
+        <h1>Bienvenido</h1>
+        <p class="subtitle">Inicia sesión en tu cuenta</p>
+        
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label for="email">Correo electrónico</label>
+                <div class="input-icon input-email">
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="usuario@email.com" 
+                        required
+                        autocomplete="email"
+                        autofocus
+                    >
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <div class="input-icon input-password">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        placeholder="Tu contraseña" 
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+            </div>
+            
+            <div class="remember-me">
+                <input type="checkbox" id="rememberMe" name="rememberMe">
+                <label for="rememberMe">Recordar sesión</label>
+            </div>
+            
+            <button type="submit" class="btn-primary" id="loginBtn">
+                Iniciar Sesión
+            </button>
+            
+            <div class="loading" id="loading">
+                <div class="loading-spinner"></div>
+            </div>
+            
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+        </form>
+        
+        <div class="divider">
+            <span>O</span>
+        </div>
+        
+        <div class="link-text">
+            <a href="/admin.html">¿Necesitas recuperar tu contraseña?</a>
+        </div>
+        
+        <div class="link-text" style="margin-top: 10px;">
+            <a href="/web_demo.html">Volver a la app</a>
+        </div>
+    </div>
+    
+    <!-- External JavaScript -->
+    <script src="/static/js/login.js"></script>
+</body>
+</html>
+

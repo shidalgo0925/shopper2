@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Registro - Shopper App</title>
+    <meta name="theme-color" content="#1D63FF">
+    
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/components.css">
+    <link rel="stylesheet" href="/static/css/register.css">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="title">🚀 Crear cuenta</div>
+            <div class="subtitle">Completa tus datos para comenzar</div>
+
+            <div class="field">
+                <label class="label" for="name">Nombre *</label>
+                <input id="name" class="input" type="text" placeholder="Tu nombre completo" autocomplete="name">
+                <div class="error-message" id="nameError"></div>
+            </div>
+
+            <div class="field">
+                <label class="label" for="email">Correo electrónico *</label>
+                <input id="email" class="input" type="email" placeholder="usuario@email.com" autocomplete="email" required>
+                <div class="hint">Se usará para iniciar sesión</div>
+                <div class="error-message" id="emailError"></div>
+            </div>
+
+            <div class="field">
+                <label class="label">Celular (WhatsApp) - Opcional</label>
+                <div class="row">
+                    <input id="country" class="input" style="max-width: 120px;" type="text" placeholder="507" value="507" autocomplete="tel-country-code">
+                    <input id="phone" class="input" type="tel" placeholder="61234567" autocomplete="tel">
+                </div>
+                <div class="hint">Para recibir pedidos por WhatsApp (opcional)</div>
+                <div class="error-message" id="phoneError"></div>
+            </div>
+
+            <div class="field">
+                <label class="label" for="password">Contraseña *</label>
+                <div class="row">
+                    <input id="password" class="input" type="password" placeholder="Mín. 8 caracteres" autocomplete="new-password">
+                    <input id="password2" class="input" type="password" placeholder="Confirmar contraseña" autocomplete="new-password">
+                </div>
+                <div class="hint">Se usará para iniciar sesión en cualquier dispositivo</div>
+                <div class="error-message" id="passwordError"></div>
+            </div>
+
+            <div class="field">
+                <label class="label">Teléfono del administrador *</label>
+                <div class="row">
+                    <input id="adminCountry" class="input" style="max-width: 120px;" type="text" placeholder="507" value="507" autocomplete="tel-country-code">
+                    <input id="adminPhone" class="input" type="tel" placeholder="60000000" autocomplete="tel">
+                </div>
+                <div class="hint">Número a donde llegarán los pedidos por WhatsApp</div>
+                <div class="error-message" id="adminPhoneError"></div>
+            </div>
+
+            <div class="field" style="margin-top: 8px;">
+                <button id="saveBtn" class="btn" onclick="register()">Registrarse</button>
+                <div class="loading" id="loading">Registrando...</div>
+            </div>
+            
+            <div class="foot">
+                <a href="/login.html" style="color: #1D63FF; text-decoration: none;">¿Ya tienes cuenta? Iniciar sesión</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/register.js"></script>
+</body>
+</html>
+

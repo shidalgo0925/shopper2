@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Chrome - Shopper App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f0f2f5;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .info-box {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .error-box {
+            background: #ffebee;
+            border: 1px solid #f44336;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .success-box {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .btn:hover {
+            background: #1976d2;
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .camera-preview {
+            background: #000;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        video {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: none;
+        }
+        .camera-placeholder {
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .debug-info {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Test Chrome - Cámara</h1>
+        
+        <div id="status" class="info-box">
+            <strong>Estado:</strong> Verificando compatibilidad...
+        </div>
+        
+        <div class="camera-preview">
+            <video id="video" autoplay muted playsinline></video>
+            <div id="cameraPlaceholder" class="camera-placeholder">
+                <div style="font-size: 60px; margin-bottom: 20px;">📷</div>
+                <h3>Cámara Lista</h3>
+                <p style="opacity: 0.8; margin-top: 10px;">Toca "Iniciar Cámara" para probar</p>
+            </div>
+        </div>
+        
+        <button id="startBtn" class="btn" onclick="startCamera()">
+            📷 Iniciar Cámara
+        </button>
+        
+        <button id="takeBtn" class="btn" onclick="takePhoto()" style="display: none;">
+            📸 Tomar Foto
+        </button>
+        
+        <button id="stopBtn" class="btn" onclick="stopCamera()" style="display: none;">
+            🛑 Detener Cámara
+        </button>
+        
+        <div id="photoResult" style="display: none;">
+            <h3>Foto Capturada:</h3>
+            <img id="capturedImage" style="width: 100%; border-radius: 10px; margin-top: 10px;">
+        </div>
+        
+        <div class="debug-info">
+            <strong>Información de Debug:</strong><br>
+            <span id="debugInfo">Cargando...</span>
+        </div>
+    </div>
+
+    <script>
+        let currentStream = null;
+        
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.className = type + '-box';
+            status.innerHTML = `<strong>Estado:</strong> ${message}`;
+        }
+        
+        function updateDebugInfo() {
+            const debugInfo = document.getElementById('debugInfo');
+            const userAgent = navigator.userAgent;
+            const isHTTPS = location.protocol === 'https:';
+            const hasMediaDevices = !!navigator.mediaDevices;
+            const hasGetUserMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+            const hasLegacyGetUserMedia = !!navigator.getUserMedia;
+            const hasWebkitGetUserMedia = !!navigator.webkitGetUserMedia;
+            
+            debugInfo.innerHTML = `
+                Protocolo: ${location.protocol}<br>
+                HTTPS: ${isHTTPS}<br>
+                User Agent: ${userAgent.split(' ')[0]}<br>
+                mediaDevices: ${hasMediaDevices}<br>
+                getUserMedia: ${hasGetUserMedia}<br>
+                Legacy getUserMedia: ${hasLegacyGetUserMedia}<br>
+                Webkit getUserMedia: ${hasWebkitGetUserMedia}<br>
+                URL: ${location.href}
+            `;
+        }
+        
+        async function startCamera() {
+            try {
+                updateStatus('Solicitando acceso a la cámara...', 'info');
+                
+                const video = document.getElementById('video');
+                const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+                const startBtn = document.getElementById('startBtn');
+                const takeBtn = document.getElementById('takeBtn');
+                const stopBtn = document.getElementById('stopBtn');
+                
+                // Check Chrome-specific features
+                if (!navigator.mediaDevices) {
+                    throw new Error('navigator.mediaDevices no está disponible. Chrome muy antiguo.');
+                }
+                
+                if (!navigator.mediaDevices.getUserMedia) {
+                    throw new Error('getUserMedia no está disponible. Actualiza Chrome.');
+                }
+                
+                // Request camera access with Chrome-optimized constraints
+                const constraints = {
+                    video: {
+                        facingMode: 'environment',
+                        width: { ideal: 1280, max: 1920 },
+                        height: { ideal: 720, max: 1080 },
+                        frameRate: { ideal: 30, max: 60 }
+                    }
+                };
+                
+                console.log('Requesting camera with constraints:', constraints);
+                
+                currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+                
+                video.srcObject = currentStream;
+                video.style.display = 'block';
+                cameraPlaceholder.style.display = 'none';
+                startBtn.style.display = 'none';
+                takeBtn.style.display = 'block';
+                stopBtn.style.display = 'block';
+                
+                updateStatus('✅ Cámara iniciada correctamente en Chrome', 'success');
+                
+            } catch (error) {
+                console.error('Chrome camera error:', error);
+                
+                let errorMessage = `❌ Error: ${error.message}`;
+                let suggestions = [];
+                
+                if (error.name === 'NotAllowedError') {
+                    suggestions.push('• Permisos denegados - verifica configuración de Chrome');
+                    suggestions.push('• Ve a chrome://settings/content/camera');
+                } else if (error.name === 'NotFoundError') {
+                    suggestions.push('• No se encontró cámara en el dispositivo');
+                } else if (error.name === 'NotSupportedError') {
+                    suggestions.push('• Chrome no soporta esta función');
+                    suggestions.push('• Actualiza Chrome a la última versión');
+                } else if (error.name === 'NotReadableError') {
+                    suggestions.push('• Cámara en uso por otra aplicación');
+                    suggestions.push('• Cierra otras apps que usen la cámara');
+                } else {
+                    suggestions.push('• Error desconocido');
+                    suggestions.push('• Prueba reiniciar Chrome');
+                }
+                
+                if (suggestions.length > 0) {
+                    errorMessage += '<br><br><strong>Sugerencias:</strong><br>' + suggestions.join('<br>');
+                }
+                
+                updateStatus(errorMessage, 'error');
+            }
+        }
+        
+        function takePhoto() {
+            const video = document.getElementById('video');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const photoResult = document.getElementById('photoResult');
+            const capturedImage = document.getElementById('capturedImage');
+            
+            // Set canvas size to match video
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            // Draw video frame to canvas
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Convert to data URL and display
+            const dataURL = canvas.toDataURL('image/jpeg', 0.8);
+            capturedImage.src = dataURL;
+            photoResult.style.display = 'block';
+            
+            updateStatus('📸 Foto capturada correctamente', 'success');
+        }
+        
+        function stopCamera() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+            
+            const video = document.getElementById('video');
+            const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+            const startBtn = document.getElementById('startBtn');
+            const takeBtn = document.getElementById('takeBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            video.style.display = 'none';
+            cameraPlaceholder.style.display = 'block';
+            startBtn.style.display = 'block';
+            takeBtn.style.display = 'none';
+            stopBtn.style.display = 'none';
+            
+            updateStatus('🛑 Cámara detenida', 'info');
+        }
+        
+        // Initialize on load
+        window.onload = function() {
+            updateDebugInfo();
+            
+            // Check Chrome compatibility
+            const userAgent = navigator.userAgent;
+            const isChrome = userAgent.includes('Chrome');
+            const isHTTPS = location.protocol === 'https:';
+            
+            if (!isChrome) {
+                updateStatus('⚠️ No estás usando Chrome. Esta página está optimizada para Chrome.', 'error');
+                document.getElementById('startBtn').disabled = true;
+                return;
+            }
+            
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                updateStatus('❌ Chrome no soporta getUserMedia. Actualiza Chrome.', 'error');
+                document.getElementById('startBtn').disabled = true;
+                return;
+            }
+            
+            if (!isHTTPS) {
+                updateStatus('⚠️ Usando HTTP. Algunas funciones pueden no funcionar. Usa HTTPS si es posible.', 'info');
+            }
+            
+            updateStatus('✅ Chrome compatible. Listo para probar la cámara.', 'success');
+        };
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+

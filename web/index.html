@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>💼 Shopper Mobile App</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="App móvil para shoppers - Calculadora de precios con cámara integrada">
+    <meta name="theme-color" content="#1D63FF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Shopper App">
+    <meta name="msapplication-TileColor" content="#1D63FF">
+    <meta name="msapplication-tap-highlight" content="no">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzFENjNGRiIvPgo8cGF0aCBkPSJNOCAxMEM4IDguODk1NDMgOC44OTU0MyA4IDEwIDhIMjJDMjMuMTA0NiA4IDI0IDguODk1NDMgMjQgMTBWMjJDMjQgMjMuMTA0NiAyMy4xMDQ2IDI0IDIyIDI0SDEwQzguODk1NDMgMjQgOCAyMy4xMDQ2IDggMjJWMTBaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNMTAgMTJIMjJWMTRIMTBWMTJaIiBmaWxsPSIjMUQ2M0ZGIi8+CjxwYXRoIGQ9Ik0xMCAxNkgxOFYxOEgxMFYxNloiIGZpbGw9IiMxRDYzRkYiLz4KPC9zdmc+">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImdyYWQxOTIiIHgxPSIwIiB5MT0iMCIgeDI9IjE5MiIgeTI9IjE5MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRkZDRTMyIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0ZGRDcwMCIvPgo8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9InVybCgjZ3JhZDE5MikiLz4KPHBhdGggZD0iTTQ4IDYwQzQ4IDUyLjI2OCA1NC4yNjggNDYgNjIgNDZIMTMwQzEzNy43MzIgNDYgMTQ0IDUyLjI2OCAxNDQgNjBWMTMyQzE0NCAxMzkuNzMyIDEzNy43MzIgMTQ2IDEzMCAxNDZINjJDNTQuMjY4IDE0NiA0OCAxMzkuNzMyIDQ4IDEzMlY2MFoiIGZpbGw9IndoaXRlIi8+CjxwYXRoIGQ9Ik02MiA3MkgxMzBWODRINjJWNzJaIiBmaWxsPSIjMUQ2M0ZGIi8+CjxwYXRoIGQ9Ik02MiA5NkgxMTBWMTA4SDYyVjk2WiIgZmlsbD0iIzFENjNGRiIvPgo8cGF0aCBkPSJNNjIgMTIwSDExMFYxMzJINjJWMTIwWiIgZmlsbD0iIzFENjNGRiIvPgo8L3N2Zz4=">
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="/static/css/index.css">
+</head>
+<body>
+    <div class="status" id="status">
+        PWA: Cargando...
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>💼 Shopper App</h1>
+            <p>Calculadora de precios con cámara integrada</p>
+        </div>
+        
+        <div class="content">
+            <div class="app-options">
+                <a href="/web_demo.html" class="app-btn">
+                    📱 App Principal
+                </a>
+                
+                <a href="/chrome_test.html" class="app-btn secondary">
+                    📸 Prueba de Cámara
+                </a>
+                
+                <a href="/test_camera.html" class="app-btn secondary">
+                    🎥 Test Avanzado
+                </a>
+            </div>
+            
+            <div class="features">
+                <h3>✨ Características</h3>
+                <ul class="feature-list">
+                    <li>📱 <strong>Instalable</strong> - Como app nativa</li>
+                    <li>📸 <strong>Cámara</strong> - Integrada para fotos</li>
+                    <li>🧮 <strong>Calculadora</strong> - Precios automáticos</li>
+                    <li>📱 <strong>Offline</strong> - Funciona sin internet</li>
+                    <li>🔄 <strong>Actualizaciones</strong> - Automáticas</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- External JavaScript -->
+    <script src="/static/js/index.js"></script>
+</body>
+</html>

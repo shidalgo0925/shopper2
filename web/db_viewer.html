@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visor de Base de Datos - Shopper App</title>
+    <meta name="theme-color" content="#1D63FF">
+    
+    <!-- CSS Files -->
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/components.css">
+    <link rel="stylesheet" href="/static/css/admin.css">
+    
+    <style>
+        .db-container {
+            padding: 20px;
+        }
+        
+        .table-selector {
+            margin-bottom: 20px;
+        }
+        
+        .table-selector select {
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            width: 300px;
+        }
+        
+        .db-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .db-stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .db-stat-card .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        
+        .db-stat-card .label {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo-container">
+                <div class="logo">
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #FFCE32 0%, #FFD700 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px;">
+                        🗄️
+                    </div>
+                </div>
+                <div class="logo-text">Visor de<br>Base de Datos</div>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="/admin.html" class="menu-item">
+                    <span class="icon">←</span>
+                    <span>Volver al Dashboard</span>
+                </a>
+                <div class="menu-item active">
+                    <span class="icon">🗄️</span>
+                    <span>Tablas</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <h1>🗄️ Visor de Base de Datos</h1>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="color: #666; font-size: 14px;" id="lastUpdate">Cargando...</span>
+                </div>
+            </div>
+            
+            <div class="content-area">
+                <div class="db-container">
+                    <!-- Stats -->
+                    <div class="db-stats" id="dbStats">
+                        <div class="db-stat-card">
+                            <div class="value" id="totalTables">-</div>
+                            <div class="label">Tablas</div>
+                        </div>
+                        <div class="db-stat-card">
+                            <div class="value" id="totalUsers">-</div>
+                            <div class="label">Usuarios</div>
+                        </div>
+                        <div class="db-stat-card">
+                            <div class="value" id="totalProducts">-</div>
+                            <div class="label">Productos</div>
+                        </div>
+                        <div class="db-stat-card">
+                            <div class="value" id="totalShares">-</div>
+                            <div class="label">Shares</div>
+                        </div>
+                        <div class="db-stat-card">
+                            <div class="value" id="totalOrders">-</div>
+                            <div class="label">Pedidos</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Table Selector -->
+                    <div class="table-selector">
+                        <label style="display: block; margin-bottom: 10px; font-weight: 600;">Seleccionar tabla:</label>
+                        <select id="tableSelector" onchange="loadTable()">
+                            <option value="">-- Selecciona una tabla --</option>
+                        </select>
+                        <div class="export-buttons" style="margin-top: 15px;">
+                            <button class="btn btn-primary btn-sm" onclick="exportTable()">📥 Exportar Tabla</button>
+                            <button class="btn btn-secondary btn-sm" onclick="refreshData()">🔄 Actualizar</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Table Data -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 id="tableTitle">Selecciona una tabla para ver sus datos</h2>
+                            <input type="text" class="search-box" id="tableSearch" placeholder="Buscar en la tabla..." onkeyup="filterTable()" style="display: none;">
+                        </div>
+                        <div class="table-container">
+                            <table class="table" id="dataTable">
+                                <tbody>
+                                    <tr>
+                                        <td colspan="100" class="empty-state">
+                                            <div class="empty-state-icon">🗄️</div>
+                                            <p>Selecciona una tabla de la lista</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript Files -->
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script>
+        let currentTable = null;
+        let tableData = [];
+        let allTables = [];
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDatabaseInfo();
+            refreshData();
+        });
+        
+        async function loadDatabaseInfo() {
+            try {
+                const response = await fetch('/api/db/info');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('totalTables').textContent = data.stats.total_tables;
+                    document.getElementById('totalUsers').textContent = data.stats.total_users;
+                    document.getElementById('totalProducts').textContent = data.stats.total_products;
+                    document.getElementById('totalShares').textContent = data.stats.total_shares;
+                    document.getElementById('totalOrders').textContent = data.stats.total_orders;
+                    
+                    // Load table list
+                    const selector = document.getElementById('tableSelector');
+                    selector.innerHTML = '<option value="">-- Selecciona una tabla --</option>';
+                    
+                    data.tables.forEach(table => {
+                        const option = document.createElement('option');
+                        option.value = table;
+                        option.textContent = table;
+                        selector.appendChild(option);
+                    });
+                    
+                    allTables = data.tables;
+                }
+            } catch (error) {
+                console.error('Error loading DB info:', error);
+                showNotification('Error al cargar información de la base de datos', 'error');
+            }
+        }
+        
+        async function loadTable() {
+            const tableName = document.getElementById('tableSelector').value;
+            if (!tableName) {
+                currentTable = null;
+                tableData = [];
+                renderTable([]);
+                document.getElementById('tableSearch').style.display = 'none';
+                document.getElementById('tableTitle').textContent = 'Selecciona una tabla para ver sus datos';
+                return;
+            }
+            
+            currentTable = tableName;
+            
+            try {
+                const response = await fetch(`/api/db/table/${tableName}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    tableData = data.rows;
+                    renderTable(tableData);
+                    document.getElementById('tableSearch').style.display = 'block';
+                    document.getElementById('tableTitle').textContent = `Tabla: ${tableName} (${tableData.length} registros)`;
+                    updateLastUpdate();
+                } else {
+                    showNotification('Error al cargar la tabla: ' + (data.error || 'Desconocido'), 'error');
+                }
+            } catch (error) {
+                console.error('Error loading table:', error);
+                showNotification('Error de conexión al cargar la tabla', 'error');
+            }
+        }
+        
+        function renderTable(rows) {
+            const table = document.getElementById('dataTable');
+            
+            if (!rows || rows.length === 0) {
+                table.innerHTML = `
+                    <tbody>
+                        <tr>
+                            <td colspan="100" class="empty-state">
+                                <div class="empty-state-icon">📭</div>
+                                <p>La tabla está vacía</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                `;
+                return;
+            }
+            
+            // Get column names from first row
+            const columns = Object.keys(rows[0]);
+            
+            let html = '<thead><tr>';
+            columns.forEach(col => {
+                html += `<th>${col}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            
+            rows.forEach(row => {
+                html += '<tr>';
+                columns.forEach(col => {
+                    let value = row[col];
+                    
+                    // Format values
+                    if (value === null || value === undefined) {
+                        value = '<em style="color: #999;">NULL</em>';
+                    } else if (typeof value === 'string' && value.length > 100) {
+                        value = value.substring(0, 100) + '...';
+                    } else if (typeof value === 'object') {
+                        value = JSON.stringify(value);
+                    }
+                    
+                    html += `<td>${value}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            html += '</tbody>';
+            table.innerHTML = html;
+        }
+        
+        function filterTable() {
+            const search = document.getElementById('tableSearch').value.toLowerCase();
+            if (!search) {
+                renderTable(tableData);
+                return;
+            }
+            
+            const filtered = tableData.filter(row => {
+                return Object.values(row).some(value => {
+                    const str = value ? String(value).toLowerCase() : '';
+                    return str.includes(search);
+                });
+            });
+            
+            renderTable(filtered);
+        }
+        
+        function exportTable() {
+            if (!currentTable || !tableData || tableData.length === 0) {
+                showNotification('No hay datos para exportar', 'warning');
+                return;
+            }
+            
+            // Convert to CSV
+            const columns = Object.keys(tableData[0]);
+            let csv = columns.join(',') + '\n';
+            
+            tableData.forEach(row => {
+                const values = columns.map(col => {
+                    let value = row[col];
+                    if (value === null || value === undefined) value = '';
+                    if (typeof value === 'object') value = JSON.stringify(value);
+                    // Escape quotes and wrap in quotes if contains comma
+                    value = String(value).replace(/"/g, '""');
+                    if (String(value).includes(',') || String(value).includes('"')) {
+                        value = `"${value}"`;
+                    }
+                    return value;
+                });
+                csv += values.join(',') + '\n';
+            });
+            
+            // Download
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentTable}_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showNotification(`✅ Tabla ${currentTable} exportada correctamente`, 'success');
+        }
+        
+        function refreshData() {
+            if (currentTable) {
+                loadTable();
+            }
+            loadDatabaseInfo();
+            updateLastUpdate();
+        }
+        
+        function updateLastUpdate() {
+            const now = new Date();
+            document.getElementById('lastUpdate').textContent = `Última actualización: ${now.toLocaleTimeString()}`;
+        }
+        
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            if (currentTable) {
+                refreshData();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
+
